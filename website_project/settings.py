@@ -134,11 +134,25 @@ if os.environ.get("DATABASE_URL"):
     # nothing measurable here.
     DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 else:
-    # Use SQLite locally
+    # SQLite: local development, and production once DATABASE_URL is commented out
+    # in the Pi's .env. Why production moved: reiberry-rbi-backup
+    # docs/website_sqlite_migration_plan.md.
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
+            "OPTIONS": {
+                # Two Gunicorn workers write (the page-view counter, the admin).
+                # IMMEDIATE takes the write lock at BEGIN, so a second writer
+                # waits up to `timeout` seconds instead of failing with
+                # "database is locked" when a read transaction upgrades.
+                "transaction_mode": "IMMEDIATE",
+                "timeout": 5,
+                # WAL lets readers and the writer run at once. FULL rather than
+                # NORMAL: an fsync per commit costs nothing at one write a
+                # minute, and the Pi has lost power before (2026-10-17).
+                "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;",
+            },
         }
     }
 

@@ -22,6 +22,9 @@ ENV/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+# WAL mode side files (production runs SQLite in WAL); *.sqlite3 above does not match them.
+db.sqlite3-wal
+db.sqlite3-shm
 
 # media/ is deliberately NOT ignored. These files are already served publicly by
 # the site, so tracking them leaks nothing — and since the S3 bucket that used to

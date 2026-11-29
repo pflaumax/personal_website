@@ -21,7 +21,7 @@ never printed or placed on a command line, where it would be visible in `ps`.
 """
 
 import os
-import shutil
+import sqlite3
 import subprocess
 import sys
 from datetime import datetime
@@ -43,14 +43,32 @@ def _timestamp():
 
 
 def backup_sqlite(out_dir):
-    """Dev path: the database is a single file, so copying it is the backup."""
+    """SQLite path: a consistent snapshot through the backup API, then checked.
+
+    Not a file copy: production runs in WAL mode, where the main file alone can
+    be stale or torn while the site writes.
+    """
     source = PROJECT_ROOT / "db.sqlite3"
     if not source.exists():
         sys.exit(f"No DATABASE_URL and no {source} — nothing to back up.")
 
     target = out_dir / f"backup_sqlite_{_timestamp()}.sqlite3"
-    shutil.copy2(source, target)
-    return target, f"cp {target} {source}"
+    src = sqlite3.connect(f"file:{source}?mode=ro", uri=True)
+    dst = sqlite3.connect(target)
+    try:
+        src.backup(dst)
+        check = dst.execute("PRAGMA integrity_check").fetchone()[0]
+    finally:
+        dst.close()
+        src.close()
+    if check != "ok":
+        sys.exit(f"integrity_check on the snapshot failed: {check}")
+
+    restore = (
+        "stop django-website, move db.sqlite3 aside, remove db.sqlite3-wal and "
+        f"db.sqlite3-shm, then cp {target} {source}"
+    )
+    return target, restore
 
 
 def backup_postgres(url, out_dir):
