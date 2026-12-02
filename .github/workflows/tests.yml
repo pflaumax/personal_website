@@ -13,8 +13,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      # Dummy values: settings.py refuses to start without them. With no
-      # DATABASE_URL, Django falls back to SQLite.
+      # Dummy values: settings.py refuses to start without them.
       SECRET_KEY: ci-not-secret
       DJANGO_ADMIN_URL: ci-admin/
     steps:

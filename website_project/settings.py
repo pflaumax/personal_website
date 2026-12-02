@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 
-import dj_database_url
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -109,52 +108,27 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "website_project.wsgi.application"
 
-# Database configuration
-if os.environ.get("DATABASE_URL"):
-    # Use PostgreSQL in production
-    # ssl_require=False for local Pi connections; set to True for remote/cloud DBs
-    _db_url = os.environ.get("DATABASE_URL", "")
-    _ssl_require = "localhost" not in _db_url and "127.0.0.1" not in _db_url
-    DATABASES = {
-        "default": dj_database_url.config(
-            default=_db_url,
-            conn_max_age=600,
-            ssl_require=_ssl_require,
-        )
+# Database: SQLite in production and development since 2026-11-29. Why the
+# site moved off PostgreSQL: reiberry-rbi-backup
+# docs/website_sqlite_migration_plan.md.
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+        "OPTIONS": {
+            # Two Gunicorn workers write (the page-view counter, the admin).
+            # IMMEDIATE takes the write lock at BEGIN, so a second writer
+            # waits up to `timeout` seconds instead of failing with
+            # "database is locked" when a read transaction upgrades.
+            "transaction_mode": "IMMEDIATE",
+            "timeout": 5,
+            # WAL lets readers and the writer run at once. FULL rather than
+            # NORMAL: an fsync per commit costs nothing at one write a
+            # minute, and the Pi has lost power before (2026-10-17).
+            "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;",
+        },
     }
-    # `manage.py dumpdata` iterates with .iterator(), which asks Postgres for a
-    # named cursor. With conn_max_age holding the connection open and no
-    # explicit transaction around the read, that cursor is gone by the second
-    # fetch — dumpdata died with `cursor "_django_curs_…" does not exist` after
-    # writing a *truncated* file, which is worse than failing outright, because
-    # the file looks like a backup.
-    #
-    # Nothing in this project calls .iterator() itself, and the largest table
-    # holds a few dozen rows, so buffering server-side cursors away costs
-    # nothing measurable here.
-    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
-else:
-    # SQLite: local development, and production once DATABASE_URL is commented out
-    # in the Pi's .env. Why production moved: reiberry-rbi-backup
-    # docs/website_sqlite_migration_plan.md.
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
-            "OPTIONS": {
-                # Two Gunicorn workers write (the page-view counter, the admin).
-                # IMMEDIATE takes the write lock at BEGIN, so a second writer
-                # waits up to `timeout` seconds instead of failing with
-                # "database is locked" when a read transaction upgrades.
-                "transaction_mode": "IMMEDIATE",
-                "timeout": 5,
-                # WAL lets readers and the writer run at once. FULL rather than
-                # NORMAL: an fsync per commit costs nothing at one write a
-                # minute, and the Pi has lost power before (2026-10-17).
-                "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;",
-            },
-        }
-    }
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators

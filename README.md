@@ -38,7 +38,7 @@ A personal website built with Django, featuring a blog with a rich-text CMS, a t
 | Frontend    | HTML, CSS, JavaScript (no framework, no build step, no npm)     |
 | Type        | Monaspace Neon (variable subset, self-hosted)                   |
 | Lint/Format | Ruff (`pyproject.toml`, dev-only)                               |
-| Database    | PostgreSQL (self-hosted on Raspberry Pi, prod), SQLite (dev)  |
+| Database    | SQLite (WAL mode, prod and dev)                                 |
 | Media       | Local filesystem, served by Nginx                              |
 | Rich Text   | TinyMCE (`django-tinymce`)                                     |
 | Static Files| WhiteNoise (content-hashed, gzip-precompressed)                |
@@ -121,7 +121,6 @@ personal_website/
    | `DEBUG`                      | `True` for development               |
    | `ALLOWED_HOSTS`              | Comma-separated hostnames            |
    | `DJANGO_ADMIN_URL`           | Custom admin URL path (security)     |
-   | `DATABASE_URL`               | PostgreSQL connection string (optional — defaults to SQLite) |
 
 5. Run migrations and start the dev server:
    ```bash

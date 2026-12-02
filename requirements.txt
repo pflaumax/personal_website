@@ -2,9 +2,7 @@
 # sqlparse, etc.) are resolved by pip and not pinned here — see
 # requirements-dev.txt for local/dev-only tooling on top of this file.
 Django==6.1.2
-dj-database-url==3.1.2
 django-tinymce==5.0.0
 gunicorn==26.2.0
-psycopg2-binary==2.9.13
 python-dotenv==1.2.4
 whitenoise==6.12.0
