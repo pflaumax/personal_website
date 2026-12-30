@@ -69,6 +69,7 @@ personal_website/
 │   ├── middleware.py     # Request tracking middleware
 │   ├── purge.py          # Shared admin-path purge helper
 │   └── views.py          # JSON stats API (staff-only)
+├── data/                 # SQLite database (gitignored)
 ├── scripts/              # create superuser, publish_post, backup_db
 ├── media_for_blogposts/  # Post source files (post.html tracked, images not)
 ├── docs/                 # Raspberry Pi setup and deploy guides (phase1–5)

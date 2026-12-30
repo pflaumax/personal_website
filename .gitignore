@@ -20,11 +20,10 @@ ENV/
 # Rotated by logrotate on the Pi: gunicorn_*.log.1, gunicorn_*.log.2.gz, ...
 *.log.*
 local_settings.py
-db.sqlite3
-db.sqlite3-journal
-# WAL mode side files (production runs SQLite in WAL); *.sqlite3 above does not match them.
-db.sqlite3-wal
-db.sqlite3-shm
+# The database and its side files (production runs SQLite in WAL). The folder itself is
+# tracked, because SQLite does not create it.
+/data/*
+!/data/.gitkeep
 
 # media/ is deliberately NOT ignored. These files are already served publicly by
 # the site, so tracking them leaks nothing — and since the S3 bucket that used to

@@ -114,7 +114,9 @@ WSGI_APPLICATION = "website_project.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        # In a folder of its own: SQLite keeps its journal next to the file, and
+        # in production this folder is writable for the site, the code is not.
+        "NAME": BASE_DIR / "data" / "db.sqlite3",
         "OPTIONS": {
             # Two Gunicorn workers write (the page-view counter, the admin).
             # IMMEDIATE takes the write lock at BEGIN, so a second writer

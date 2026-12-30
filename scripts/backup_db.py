@@ -32,7 +32,7 @@ def backup_sqlite(out_dir):
     Not a file copy: production runs in WAL mode, where the main file alone can
     be stale or torn while the site writes.
     """
-    source = PROJECT_ROOT / "db.sqlite3"
+    source = PROJECT_ROOT / "data" / "db.sqlite3"
     if not source.exists():
         sys.exit(f"No {source} — nothing to back up.")
 
